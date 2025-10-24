@@ -1,0 +1,80 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Chat Peixe Binário</title>
+  <style>
+    body { font-family: system-ui, Arial; display:flex;align-items:center;justify-content:center;height:100vh;padding:20px; }
+    .card { width:100%; max-width:600px; border-radius:12px; box-shadow:0 6px 20px rgba(0,0,0,0.12); padding:18px; }
+    .log { height:300px; overflow:auto; border:1px solid #eee; padding:10px; border-radius:8px; background:#fafafa; }
+    .row { display:flex; gap:8px; margin-top:10px; }
+    input { flex:1; padding:10px; border-radius:8px; border:1px solid #ddd; }
+    button { padding:10px 14px; border-radius:8px; border:none; background:#0b74de; color:white; }
+    .msg { margin:6px 0; }
+    .me { text-align:right; color:#333; }
+    .fish { color:#0b74de; font-weight:600; }
+    .translate { color:#666; font-size:13px; margin-top:4px;}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h3>Peixe Binário 🐟</h3>
+    <div id="log" class="log"></div>
+
+    <div class="row">
+      <input id="inp" placeholder="Escreva algo pro peixe..." />
+      <button id="send">Enviar</button>
+    </div>
+  </div>
+
+<script>
+function textToFishBinary(text){
+  // converte texto para bytes, depois mapeia 1->fish,0->nofish
+  let outBytes = [];
+  for (let i=0;i<text.length;i++){
+    let b = text.charCodeAt(i).toString(2).padStart(8,'0');
+    let tokens = b.split('').map(bit => bit === '1' ? 'fish' : 'nofish');
+    outBytes.push(tokens.join(' '));
+  }
+  return outBytes.join(' / ');
+}
+
+function makeReply(userMsg){
+  let u = userMsg.toLowerCase();
+  if (u.includes('oi') || u.includes('olá') || u.includes('ola')) return "oi! eu sou o peixe binário.";
+  if (u.includes('piada') || u.includes('brinc')) return "o peixe contou uma piada de cardume.";
+  if (u.includes('nome')) return "me chamo Peixotron.";
+  if (u.includes('tchau') || u.includes('flw')) return "adeus, nadando!";
+  const canned = [
+    "glub glub... curioso hoje.",
+    "achei uma concha brilhante.",
+    "nadando entre bytes e algas."
+  ];
+  return canned[Math.floor(Math.random()*canned.length)];
+}
+
+const log = document.getElementById('log');
+function append(msg, cls){
+  const d = document.createElement('div');
+  d.className = 'msg ' + (cls||'');
+  d.innerHTML = msg;
+  log.appendChild(d);
+  log.scrollTop = log.scrollHeight;
+}
+
+document.getElementById('send').addEventListener('click', ()=>{
+  const inp = document.getElementById('inp');
+  const text = inp.value.trim();
+  if(!text) return;
+  append(`<div class="me">Você: ${escapeHtml(text)}</div>`);
+  inp.value = '';
+  const reply = makeReply(text);
+  const bin = textToFishBinary(reply);
+  append(`<div class="fish">Peixe (binário):<br><small>${escapeHtml(bin)}</small></div>`);
+  append(`<div class="translate">Tradução: ${escapeHtml(reply)}</div>`);
+});
+
+function escapeHtml(s){ return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
+</script>
+</body>
+</html>
